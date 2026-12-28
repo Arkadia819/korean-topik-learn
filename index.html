@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韩语 TOPIK 备考</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>韩语 TOPIK 备考</h1>
+  <input id="search" type="search" placeholder="搜索韩文 / 中文 / 罗马音…" aria-label="搜索">
+</header>
+
+<nav id="levels" class="levels" aria-label="等级切换"></nav>
+
+<nav class="modes" aria-label="学习模式">
+  <button data-mode="vocab" class="mode active">词汇</button>
+  <button data-mode="grammar" class="mode">语法</button>
+  <button data-mode="reading" class="mode">阅读短句</button>
+  <button data-mode="listening" class="mode">听力发音</button>
+  <button id="btn-practice" class="mode accent">练习模式</button>
+  <button id="btn-wrong" class="mode">错题本 <span id="wrong-count"></span></button>
+</nav>
+
+<main>
+  <section id="cards" class="cards"></section>
+  <section id="practice" class="panel" hidden></section>
+  <section id="wrongbook" class="panel" hidden></section>
+</main>
+
+<footer id="progress" class="progress"></footer>
+
+<script src="data-level1.js"></script>
+<script src="data-level2.js"></script>
+<script src="data-level3.js"></script>
+<script src="data-level4.js"></script>
+<script src="data-level5.js"></script>
+<script src="data-level6.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
