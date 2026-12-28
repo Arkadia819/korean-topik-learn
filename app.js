@@ -19,16 +19,40 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function speak(text) {
-    if (!("speechSynthesis" in window)) { alert("当前浏览器不支持语音合成"); return; }
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR"; u.rate = 0.85;
-    var vs = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.indexOf("ko") === 0; });
-    if (vs.length) u.voice = vs[0];
-    speechSynthesis.speak(u);
+  var koVoice = null;
+  function pickVoice() {
+    if (!("speechSynthesis" in window)) return;
+    var vs = speechSynthesis.getVoices();
+    koVoice = vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf("ko") === 0; })[0] || null;
   }
-  if ("speechSynthesis" in window) speechSynthesis.getVoices();
+  if ("speechSynthesis" in window) {
+    pickVoice();
+    speechSynthesis.onvoiceschanged = pickVoice;
+  }
+  function speak(text, btn) {
+    if (!("speechSynthesis" in window)) { alert("当前浏览器不支持语音合成，请换 Chrome 打开"); return; }
+    pickVoice();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR"; u.rate = 0.85; u.pitch = 1; u.volume = 1;
+    if (koVoice) u.voice = koVoice;
+    var old = btn ? btn.textContent : "";
+    if (btn) btn.textContent = "🔊 朗读中…";
+    u.onend = u.onerror = function () { if (btn) btn.textContent = old; };
+    // 安卓 Chrome 在 cancel() 后立刻 speak 会吞掉新语音，先取消、稍等再读
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      speechSynthesis.cancel();
+      setTimeout(function () { speechSynthesis.resume(); speechSynthesis.speak(u); }, 120);
+    } else {
+      speechSynthesis.resume();
+      speechSynthesis.speak(u);
+    }
+    // 安卓长句朗读会自动暂停，定时 resume 保活
+    var keep = setInterval(function () {
+      if (!speechSynthesis.speaking) { clearInterval(keep); return; }
+      speechSynthesis.resume();
+    }, 5000);
+    setTimeout(function () { clearInterval(keep); }, 60000);
+  }
 
   var $levels = document.getElementById("levels");
   var $cards = document.getElementById("cards");
@@ -92,7 +116,7 @@
 
   function bindCards() {
     $cards.querySelectorAll("[data-say]").forEach(function (btn) {
-      btn.onclick = function () { speak(btn.dataset.say); };
+      btn.onclick = function () { speak(btn.dataset.say, btn); };
     });
     $cards.querySelectorAll("[data-learn]").forEach(function (cb) {
       cb.onchange = function () {
