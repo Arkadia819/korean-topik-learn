@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>韩语 TOPIK 备考</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TOPIK备考">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
@@ -38,5 +45,25 @@
 <script src="data-level5.js"></script>
 <script src="data-level6.js"></script>
 <script src="app.js?v=2"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  navigator.serviceWorker.register("sw.js").catch(function () {});
+}
+var deferredInstall = null;
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  deferredInstall = e;
+  var b = document.createElement("button");
+  b.textContent = "📲 安装到手机";
+  b.className = "accent";
+  b.style.cssText = "position:fixed;right:14px;bottom:76px;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.15)";
+  b.onclick = function () {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(function () { deferredInstall = null; b.remove(); });
+  };
+  document.body.appendChild(b);
+});
+</script>
 </body>
 </html>
